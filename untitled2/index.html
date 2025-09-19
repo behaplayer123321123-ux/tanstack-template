@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Простой чат</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+<h2>Онлайн-чат</h2>
+<p>Твой ID: <span id="myId"></span></p>
+
+<input id="toId" placeholder="ID получателя">
+<input id="msg" placeholder="Сообщение">
+<button onclick="send()">Отправить</button>
+
+<h3>Сообщения:</h3>
+<ul id="chat"></ul>
+
+<script>
+  // 🔹 Конфиг Firebase (заменишь на свой, получишь на https://console.firebase.google.com)
+  const firebaseConfig = {
+    apiKey: "AIza....",
+    authDomain: "yourapp.firebaseapp.com",
+    databaseURL: "https://yourapp.firebaseio.com",
+    projectId: "yourapp",
+    storageBucket: "yourapp.appspot.com",
+    messagingSenderId: "1234567890",
+    appId: "1:1234567890:web:abcdef"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Генерация ID
+  let myId = Math.random().toString(36).substr(2, 8);
+  document.getElementById("myId").textContent = myId;
+
+  // Подписка на входящие сообщения
+  db.ref("messages").on("child_added", (snapshot) => {
+    let msg = snapshot.val();
+    if (msg.to === myId || msg.to === "all") {
+      let li = document.createElement("li");
+      li.textContent = `[${msg.from}] ${msg.text}`;
+      document.getElementById("chat").appendChild(li);
+    }
+  });
+
+  // Отправка сообщения
+  function send() {
+    let text = document.getElementById("msg").value;
+    let to = document.getElementById("toId").value;
+    db.ref("messages").push({
+      from: myId,
+      to: to || "all",
+      text: text
+    });
+    document.getElementById("msg").value = "";
+  }
+</script>
+</body>
+</html>
